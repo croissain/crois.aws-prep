@@ -627,7 +627,7 @@
       },
       {
         "id": "c",
-        "text": "Deploy a transit gateway in the inspection VPConfigure route tables to route the incoming packets through the transit gateway."
+        "text": "Deploy a transit gateway in the inspection VPC. Configure route tables to route the incoming packets through the transit gateway."
       },
       {
         "id": "d",
@@ -2077,7 +2077,7 @@
       },
       {
         "id": "b",
-        "text": "Use AWS Certificate Manager (ACM) to issue an SSL/TLS certificate. Import the key material from the certificate. Apply the certificate to the ALUse the managed renewal feature to automatically rotate the certificate."
+        "text": "Use AWS Certificate Manager (ACM) to issue an SSL/TLS certificate. Import the key material from the certificate. Apply the certificate to the ALB. Use the managed renewal feature to automatically rotate the certificate."
       },
       {
         "id": "c",
@@ -3218,7 +3218,7 @@
   {
     "id": "saa-0096",
     "examId": "aws-saa-c03",
-    "prompt": "An Amazon EC2 administrator created the following policy associated with an IAM group containing several users: What is the effect of this policy?",
+    "prompt": "An Amazon EC2 administrator created the following policy associated with an IAM group containing several users: {\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"ec2:TerminateInstances\", \"Resource\": \"*\", \"Condition\": {\"IpAddress\": {\"aws:SourceIp\": \"10.100.100.0/24\"}}}, {\"Effect\": \"Deny\", \"Action\": \"ec2:*\", \"Resource\": \"*\", \"Condition\": {\"StringNotEquals\": {\"ec2:Region\": \"us-east-1\"}}}]} What is the effect of this policy?",
     "choices": [
       {
         "id": "a",
@@ -3240,7 +3240,7 @@
     "correctChoiceIds": [
       "c"
     ],
-    "explanation": "It is C. Because the keyword \"SourceIp\". Thats what distinguishes C and D.",
+    "explanation": "The first statement allows ec2:TerminateInstances only when the request comes from a source IP in 10.100.100.0/24, which is 10.100.100.0 to 10.100.100.255. The second statement denies every EC2 action in any Region other than us-east-1, and an explicit Deny always overrides an Allow. So users can terminate instances only in us-east-1 and only from an address in that range, such as 10.100.100.254, which makes C correct. Option A is backwards, because us-east-1 is the only Region where actions are not denied. Option B is wrong because aws:SourceIp is the caller's IP address, not the instance's IP address. Option D is wrong because 10.100.100.254 is inside the allowed range, so the request is allowed.",
     "tags": [
       "Architecture Design",
       "Amazon EC2",
@@ -4567,7 +4567,7 @@
       },
       {
         "id": "c",
-        "text": "Create a NAT gateway in a public subnet of the company’s VPUpdate the route table to connect to the target service."
+        "text": "Create a NAT gateway in a public subnet of the company’s VPC. Update the route table to connect to the target service."
       },
       {
         "id": "d",
@@ -5409,10 +5409,10 @@
       }
     ],
     "correctChoiceIds": [
-      "c",
-      "e"
+      "a",
+      "c"
     ],
-    "explanation": "C) WAF has bot identification and remedial tools, so it's CORRECT. A) remember the question : \"...block requests from unauthorized users?\" -- an api key is involved in a authorization process. It's not the more secure process, but it's better than an totoally anonymous process. If you don't know the key, you can't authenticate. So the bots, at least the first days/weeks could not access the service (at the end they'll do, cos' the key will be spread informally). So it's CORRECT. B) Implement a logic in the Lambda to detect fraudulent ip's is almost impossible, cos' it's a dynamic and changing pattern that you cannot handle easily. D) creating a rol is not going to imply be more protected from unauth. request, because a rol is a \"principal\", it's not involved in the authorization process.",
+    "explanation": "AWS WAF attached to the API Gateway stage can block botnet traffic using rate-based rules, IP reputation lists and the Bot Control managed rule group, so C is clearly correct. A usage plan with API keys distributed only to genuine users lets API Gateway reject requests that do not carry a valid key and also lets you throttle per key, which blocks unauthorized callers. Creating an IAM role for every user (E) does not scale for a public application and would require every end user to have AWS credentials and SigV4-sign requests. Filtering IPs inside the Lambda function (B) still incurs invocations and cannot keep up with changing botnet IPs. Converting to a private API (D) would cut off legitimate public users entirely.",
     "tags": [
       "Security",
       "IAM & Organizations",
@@ -5614,9 +5614,9 @@
       }
     ],
     "correctChoiceIds": [
-      "b"
+      "d"
     ],
-    "explanation": "By configuring CloudFront to forward all incoming requests to AWS WAF, the traffic will be inspected by AWS WAF before reaching the S3 origin, complying with the security policy requirement. This approach ensures that all website traffic is inspected by AWS WAF, providing an additional layer of security before accessing the content stored in the S3 origin. Option A is not the correct choice as configuring an S3 bucket policy to accept requests from the AWS WAF ARN only would bypass the inspection of traffic by AWS WAF. It does not ensure that all website traffic is inspected. Option C is not the optimal solution as it focuses on controlling access to S3 using a security group. Although it associates AWS WAF with CloudFront, it does not guarantee that all incoming requests are inspected by AWS WAF. Option D is not the recommended solution as configuring an OAI in CloudFront and restricting access to the S3 bucket does not ensure that all website traffic is inspected by AWS WAF. The OAI is used for restricting direct access to S3 content, but the traffic should still pass through AWS WAF for inspection.",
+    "explanation": "To ensure every request is inspected, attach an AWS WAF web ACL to the CloudFront distribution and lock the S3 bucket so it can only be read through CloudFront using an origin access identity (or the newer origin access control). Without restricting the bucket, users could hit the S3 endpoint directly and bypass WAF entirely. Option B describes a flow that does not exist; WAF is not a separate hop that CloudFront forwards to, it is evaluated inline once the web ACL is associated with the distribution. Option A is wrong because S3 bucket policies cannot reference a WAF ARN as a principal. Option C is wrong because S3 does not use security groups.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -6390,7 +6390,7 @@
       },
       {
         "id": "c",
-        "text": "Launch an Amazon EC2 instance in a private subnet in a VPInstruct the new partner to upload files to the EC2 instance by using a VPN. Run a cron job script, on the EC2 instance to upload files to the S3 data lake."
+        "text": "Launch an Amazon EC2 instance in a private subnet in a VPC. Instruct the new partner to upload files to the EC2 instance by using a VPN. Run a cron job script, on the EC2 instance to upload files to the S3 data lake."
       },
       {
         "id": "d",
@@ -7255,9 +7255,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "a"
     ],
-    "explanation": "C --- Read and understand the question. *The company needs to reduce its share of responsibility in managing, updating, and securing servers for its AWS environment* Go with AWS Shield advanced --This is a managed service that includes AWS WAF, custom mitigations, and DDoS insight.",
+    "explanation": "AWS WAF is a fully managed web application firewall that attaches directly to an Application Load Balancer and uses rules, including AWS Managed Rules for SQL injection and cross-site scripting, to inspect and block malicious HTTP requests. Because it is managed, there are no servers to patch or scale, which matches the small operations team. AWS Shield Advanced (C) focuses on DDoS detection and mitigation; although it includes WAF usage at no extra cost, you still have to write WAF rules, so WAF is what actually filters XSS and SQLi. Option B is not possible for a dynamic app behind an ALB and S3 hosting does not filter attacks. Option D adds a self-managed firewall EC2 instance, which increases rather than reduces operational responsibility.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -8424,10 +8424,10 @@
       }
     ],
     "correctChoiceIds": [
-      "a",
-      "c"
+      "c",
+      "e"
     ],
-    "explanation": "A: Enable binlog replication on RDS primary,this is essential for MySQL read replicas: C: Allow long-running transactions to complete,this is a critical best practice",
+    "explanation": "Amazon RDS for MySQL will not let you create a read replica unless automatic backups are enabled on the source, which you do by setting the backup retention period to a value other than 0. AWS also recommends letting long-running transactions complete before creating the replica, because the replica is created from a snapshot and must catch up, and open transactions can delay or break that process. Binary logging (A) is turned on by RDS automatically when backups are enabled, so it is not a separate step you perform. Failover priority (B) applies to Aurora replicas, not to setting up an RDS MySQL read replica. Global tables (D) are a DynamoDB feature.",
     "tags": [
       "Resilience",
       "Databases",
@@ -12598,9 +12598,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "a"
     ],
-    "explanation": "question said \"These tasks were written by different teams and have no common programming language\", and key word \"scalable\". Only Lambda can fulfil these. Lambda can be done in different programming languages, and it is scalable",
+    "explanation": "AWS Batch runs containerized jobs in any language and scales compute automatically, so each team's task can be packaged as its own job, and Amazon EventBridge can schedule the job submissions. That removes the single-instance performance and scalability bottleneck with little operational work. AWS Lambda (C) is ruled out because its maximum execution time is 15 minutes and these tasks take about 1 hour. AWS App Runner (B) is designed for long-running web services and APIs, not scheduled batch jobs. An Auto Scaling group of copies of the instance (D) duplicates all tasks on every instance and does not split or schedule the work sensibly.",
     "tags": [
       "Performance",
       "Amazon EC2",
@@ -13918,7 +13918,7 @@
       },
       {
         "id": "b",
-        "text": "Use AWS Global Accelerator. Create a Network Load Balancer (NLB) in each of the two Regions as an endpoint. Create an Amazon Elastic Container Service (Amazon ECS) cluster with the Fargate launch type. Create an ECS service on the cluster. Set the ECS service as the target for the NLProcess the data in Amazon ECS."
+        "text": "Use AWS Global Accelerator. Create a Network Load Balancer (NLB) in each of the two Regions as an endpoint. Create an Amazon Elastic Container Service (Amazon ECS) cluster with the Fargate launch type. Create an ECS service on the cluster. Set the ECS service as the target for the NLB. Process the data in Amazon ECS."
       },
       {
         "id": "c",
@@ -14423,7 +14423,7 @@
   {
     "id": "saa-0423",
     "examId": "aws-saa-c03",
-    "prompt": "A solutions architect wants to use the following JSON text as an identity-based policy to grant specific permissions: Which IAM principals can the solutions architect attach this policy to? (Choose two.)",
+    "prompt": "A solutions architect wants to use the following JSON text as an identity-based policy to grant specific permissions: {\"Statement\": [{\"Action\": [\"ssm:ListDocuments\", \"ssm:GetDocument\"], \"Effect\": \"Allow\", \"Resource\": \"*\", \"Sid\": \"\"}], \"Version\": \"2012-10-17\"} Which IAM principals can the solutions architect attach this policy to? (Choose two.)",
     "choices": [
       {
         "id": "a",
@@ -14629,7 +14629,7 @@
   {
     "id": "saa-0429",
     "examId": "aws-saa-c03",
-    "prompt": "The following IAM policy is attached to an IAM group. This is the only policy applied to the group. What are the effective IAM permissions of this policy for group members?",
+    "prompt": "The following IAM policy is attached to an IAM group. This is the only policy applied to the group. {\"Version\": \"2012-10-17\", \"Statement\": [{\"Sid\": \"1\", \"Effect\": \"Allow\", \"Action\": \"ec2:*\", \"Resource\": \"*\", \"Condition\": {\"StringEquals\": {\"ec2:Region\": \"us-east-1\"}}}, {\"Sid\": \"2\", \"Effect\": \"Deny\", \"Action\": [\"ec2:StopInstances\", \"ec2:TerminateInstances\"], \"Resource\": \"*\", \"Condition\": {\"BoolIfExists\": {\"aws:MultiFactorAuthPresent\": false}}}]} What are the effective IAM permissions of this policy for group members?",
     "choices": [
       {
         "id": "a",
@@ -14651,7 +14651,7 @@
     "correctChoiceIds": [
       "d"
     ],
-    "explanation": "for the us-east-1 Region only, not for all region",
+    "explanation": "Statement 1 allows every EC2 action, but only when the request targets us-east-1, so nothing is allowed in any other Region. Statement 2 denies ec2:StopInstances and ec2:TerminateInstances whenever aws:MultiFactorAuthPresent is false, and BoolIfExists also applies the deny when the key is missing, such as for long-term access keys. An explicit Deny always overrides an Allow, so group members can stop and terminate instances in us-east-1 only after signing in with MFA, and can run any other EC2 action in us-east-1, which makes D correct. Option A is wrong because IAM evaluates every statement, not just the first match. Option B is wrong because only stop and terminate need MFA. Option C is wrong because statement 1 limits everything to us-east-1.",
     "tags": [
       "Security",
       "Amazon EC2",
@@ -14980,7 +14980,7 @@
       },
       {
         "id": "c",
-        "text": "Use AWS Transit Gateway to add a transit gateway and connect a second VPC with the first VPUpdate the routes of the transit gateway and VPCs. Create new resources in the subnets of the second VPC."
+        "text": "Use AWS Transit Gateway to add a transit gateway and connect a second VPC with the first VPC. Update the routes of the transit gateway and VPCs. Create new resources in the subnets of the second VPC."
       },
       {
         "id": "d",
@@ -16276,29 +16276,29 @@
   {
     "id": "saa-0477",
     "examId": "aws-saa-c03",
-    "prompt": "A group requires permissions to list an Amazon S3 bucket and delete objects from that bucket. An administrator has created the following IAM policy to provide access to the bucket and applied that policy to the group. The group is not able to delete objects in the bucket. The company follows least-privilege access rules. Which statement should a solutions architect add to the policy to correct bucket access?",
+    "prompt": "A group requires permissions to list an Amazon S3 bucket and delete objects from that bucket. An administrator has created the following IAM policy to provide access to the bucket and applied that policy to the group. {\"Version\": \"2012-10-17\", \"Statement\": [{\"Action\": [\"s3:ListBucket\", \"s3:DeleteObject\"], \"Resource\": [\"arn:aws:s3:::bucket-name\"], \"Effect\": \"Allow\"}]} The group is not able to delete objects in the bucket. The company follows least-privilege access rules. Which statement should a solutions architect add to the policy to correct bucket access?",
     "choices": [
       {
         "id": "a",
-        "text": ""
+        "text": "{\n  \"Action\": [\n    \"s3:*Object\"\n  ],\n  \"Resource\": [\n    \"arn:aws:s3:::bucket-name/*\"\n  ],\n  \"Effect\": \"Allow\"\n}"
       },
       {
         "id": "b",
-        "text": ""
+        "text": "{\n  \"Action\": [\n    \"s3:*\"\n  ],\n  \"Resource\": [\n    \"arn:aws:s3:::bucket-name/*\"\n  ],\n  \"Effect\": \"Allow\"\n}"
       },
       {
         "id": "c",
-        "text": ""
+        "text": "{\n  \"Action\": [\n    \"s3:DeleteObject\"\n  ],\n  \"Resource\": [\n    \"arn:aws:s3:::bucket-name*\"\n  ],\n  \"Effect\": \"Allow\"\n}"
       },
       {
         "id": "d",
-        "text": ""
+        "text": "{\n  \"Action\": [\n    \"s3:DeleteObject\"\n  ],\n  \"Resource\": [\n    \"arn:aws:s3:::bucket-name/*\"\n  ],\n  \"Effect\": \"Allow\"\n}"
       }
     ],
     "correctChoiceIds": [
       "d"
     ],
-    "explanation": "option B action is S3:*. this means all actions. The company follows least-privilege access rules. Hence option D",
+    "explanation": "s3:ListBucket is a bucket-level action, so the bucket ARN arn:aws:s3:::bucket-name works for it. s3:DeleteObject is an object-level action and only matches object ARNs, so the existing statement never grants it. The fix is a new statement that allows s3:DeleteObject on arn:aws:s3:::bucket-name/*, which makes D correct. Option A grants every action ending in Object, including GetObject and PutObject, which is more than needed. Option B grants every S3 action on the objects, which breaks least privilege. Option C uses arn:aws:s3:::bucket-name*, which also matches other buckets whose names start with bucket-name, such as bucket-name-backup.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -16363,9 +16363,9 @@
       }
     ],
     "correctChoiceIds": [
-      "a"
+      "b"
     ],
-    "explanation": "The difference between CloudFormation and Beanstalk might be trick, but just for the exam think: Cloudformation -> Infra as Code Beanstalk -> deploy and manage applications",
+    "explanation": "AWS CloudFormation is the infrastructure-as-code service: you describe the Auto Scaling group, Application Load Balancer and RDS database in a template based on the validated prototype, then deploy identical stacks for development and production across two Availability Zones automatically and repeatedly. AWS Systems Manager (A) manages and automates operations on existing resources but does not replicate a whole infrastructure stack. AWS Config (C) records and evaluates resource configurations and cannot deploy anything. Elastic Beanstalk (D) deploys applications into environments it creates and cannot point at a manually built prototype to clone it.",
     "tags": [
       "Resilience",
       "Amazon EC2",
@@ -17385,7 +17385,7 @@
       },
       {
         "id": "c",
-        "text": "Configure a VPC peering connection between the ap-southeast-2 VPC and the eu-west-1 VPUpdate the subnet route tables. Create an inbound rule in the ap-southeast-2 database security group that allows traffic from the eu-west-1 application server IP addresses."
+        "text": "Configure a VPC peering connection between the ap-southeast-2 VPC and the eu-west-1 VPC. Update the subnet route tables. Create an inbound rule in the ap-southeast-2 database security group that allows traffic from the eu-west-1 application server IP addresses."
       },
       {
         "id": "d",
@@ -18352,9 +18352,9 @@
       }
     ],
     "correctChoiceIds": [
-      "b"
+      "c"
     ],
-    "explanation": "Backup & Restore (RPO in hours, RTO in 24 hours or less) Pilot Light (RPO in minutes, RTO in hours) Warm Standby (RPO in seconds, RTO in minutes) *** Right Answer *** Active-Active (RPO is none or possibly seconds, RTO in seconds)",
+    "explanation": "AWS Elastic Disaster Recovery continuously replicates block-level disk changes from the on-premises VM into a low-cost staging area in AWS, so the RPO is typically seconds. Recovery instances only launch during a failover, and they usually come up within minutes, well inside the 60-minute RTO. Because only cheap replication servers and EBS snapshots run day to day, this is the cheapest option that meets both objectives. A warm standby RDS for SQL Server with DMS CDC also meets the targets, but you pay for a licensed RDS instance and a DMS replication instance at all times, which goes against minimizing cost. An active/active Always On setup needs SQL Server Enterprise licensing and is the most expensive option. Nightly backups give an RPO of up to 24 hours.",
     "tags": [
       "Resilience",
       "Amazon S3",
@@ -18668,9 +18668,9 @@
       }
     ],
     "correctChoiceIds": [
-      "d"
+      "b"
     ],
-    "explanation": "SCP set a guardrail (what you can not do, permission on IAM user and role), ASC provides templates services that you can only use.",
+    "explanation": "Service control policies in AWS Organizations set the maximum permissions for every principal in an account, including the root user. Putting each department's account in its own OU and attaching an allow-list or deny-list SCP centrally controls which AWS services each account can use, and it needs very little ongoing effort. AWS Service Catalog publishes a portfolio of approved products, but users who have IAM permissions can still call other services directly, so it does not enforce the restriction. Systems Manager templates and CloudFormation provision resources but do not prevent other services from being used. SCPs are the purpose-built, lowest-overhead guardrail here.",
     "tags": [
       "Security",
       "IAM & Organizations",
@@ -18693,7 +18693,7 @@
       },
       {
         "id": "c",
-        "text": "Configure an internet gateway and attach it to the VPModify the private subnet route table to direct internet-bound traffic to the internet gateway."
+        "text": "Configure an internet gateway and attach it to the VPC. Modify the private subnet route table to direct internet-bound traffic to the internet gateway."
       },
       {
         "id": "d",
@@ -18773,9 +18773,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "a"
     ],
-    "explanation": "All the \"....after 7 days\" options are wrong. Before you transition objects to S3 Standard-IA or S3 One Zone-IA, you must store them for at least 30 days in Amazon S3 https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html#:~:text=Minimum%20Days%20for%20Transition%20to%20S3%20Standard%2DIA%20or%20S3%20One%20Zone%2DIA",
+    "explanation": "The reports are read often for one week and then only kept, so S3 Standard for the first week followed by a lifecycle transition to S3 Glacier Flexible Retrieval is the cheapest fit. Standard retrievals from Glacier Flexible Retrieval finish in about 3 to 5 hours, inside the 6-hour limit. The rule that objects must stay 30 days in S3 Standard first applies only to transitions into Standard-IA or One Zone-IA, not into Glacier, so a 7-day transition is allowed. S3 Intelligent-Tiering does not monitor or move objects smaller than 128 KB, so 50 KB reports would stay in the Frequent Access tier and still incur monitoring charges. You also cannot configure Intelligent-Tiering to move objects into Standard-IA. Glacier Deep Archive is ruled out because standard retrieval takes up to 12 hours.",
     "tags": [
       "Cost Optimization",
       "Amazon S3"
@@ -20634,9 +20634,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "b"
     ],
-    "explanation": "I believe it's C. The following link mentions One Zone-IA offers 99.999999999% durability. Questions says nothing about HA",
+    "explanation": "S3 Standard-IA stores objects redundantly across at least three Availability Zones, offers the same millisecond access as S3 Standard, and costs less for data older than 30 days that is rarely read. A lifecycle rule that moves objects from S3 Standard to Standard-IA after 30 days fits the access pattern exactly. S3 One Zone-IA is cheaper, but it keeps data in a single AZ: AWS states that data in One Zone-IA will be lost if that AZ is destroyed, so it fails the requirement to maximize durability. S3 Glacier Flexible Retrieval is not readily available because retrievals take minutes to hours. Starting in Intelligent-Tiering and then adding a lifecycle rule to Standard-IA is redundant and adds monitoring charges.",
     "tags": [
       "Security",
       "Amazon S3"
@@ -20688,7 +20688,7 @@
       },
       {
         "id": "b",
-        "text": "Deploy AWS Firewall Manager to manage the ALConfigure firewall rules to restrict traffic to the ALModify the firewall rules to include the registered IP addresses."
+        "text": "Deploy AWS Firewall Manager to manage the ALB. Configure firewall rules to restrict traffic to the ALB. Modify the firewall rules to include the registered IP addresses."
       },
       {
         "id": "c",
@@ -23737,7 +23737,7 @@
       },
       {
         "id": "b",
-        "text": "Provision an internet-facing Application Load Balancer (ALB) in a public subnet. Add the EC2 instance to the target group that is associated with the ALEnsure that the DNS record for the website resolves to the ALB."
+        "text": "Provision an internet-facing Application Load Balancer (ALB) in a public subnet. Add the EC2 instance to the target group that is associated with the ALB. Ensure that the DNS record for the website resolves to the ALB."
       },
       {
         "id": "c",
@@ -24596,7 +24596,7 @@
       },
       {
         "id": "c",
-        "text": "Create a transit VPConnect the Direct Connect connection to the transit VPCreate a peering connection between all other VPCs in the Region. Update the route tables."
+        "text": "Create a transit VPC. Connect the Direct Connect connection to the transit VPC. Create a peering connection between all other VPCs in the Region. Update the route tables."
       },
       {
         "id": "d",
@@ -24870,9 +24870,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "a"
     ],
-    "explanation": "AnswerC After topic reconsideration I will go with Aurora autoscaling To meet your connectivity and workload requirements, Aurora Auto Scaling dynamically adjusts the number of Aurora Replicas (reader DB instances) provisioned for an Aurora DB cluster. Aurora Auto Scaling is available for both Aurora MySQL and Aurora PostgreSQL. Aurora Auto Scaling enables your Aurora DB cluster to handle sudden increases in connectivity or workload. When the connectivity or workload decreases, Aurora Auto Scaling removes unnecessary Aurora Replicas so that you don't pay for unused provisioned DB instances. https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Integrating.AutoScaling.html",
+    "explanation": "Repeated read statements for the same delivery details are a textbook caching case: ElastiCache for Redis serves those results from memory, offloads the Aurora cluster, and a small cache node costs far less than extra Aurora reader instances. Adding another read replica (B) or turning on Aurora Auto Scaling (C) just adds more reader instances, which the scenario shows only gives temporary relief while cost keeps rising with the load. Multiple writer instances (D) address write scaling, not reads, and Aurora MySQL multi-master is no longer offered. The keyed explanation even shows the commenter changing their mind, which is a sign the key is not solid.",
     "tags": [
       "Resilience",
       "Amazon EC2",
@@ -26070,7 +26070,7 @@
       },
       {
         "id": "c",
-        "text": "Create a bastion host in the public subnet of the VPConfigure the security groups and SSH keys of the bastion host to only allow connections and SSH authentication from the developers’ corporate and remote networks. Instruct the developers to connect through the bastion host by using SSH to reach the EC2 instances."
+        "text": "Create a bastion host in the public subnet of the VPC. Configure the security groups and SSH keys of the bastion host to only allow connections and SSH authentication from the developers’ corporate and remote networks. Instruct the developers to connect through the bastion host by using SSH to reach the EC2 instances."
       },
       {
         "id": "d",
@@ -26286,9 +26286,9 @@
     ],
     "correctChoiceIds": [
       "a",
-      "c"
+      "b"
     ],
-    "explanation": "I don't want confuse other...",
+    "explanation": "AWS Fargate runs containers without provisioning or managing EC2 instances, and it works with both Amazon ECS (via Service Auto Scaling) and Amazon EKS (via the Horizontal Pod Autoscaler), so each container service scales independently with no infrastructure to manage. ECS or EKS on EC2 worker nodes (D and E) require managing and patching the instances and cluster capacity. API Gateway plus Lambda (C) can run container images only if they are rebuilt around the Lambda runtime interface and fit Lambda limits such as the 15-minute timeout, so it is not a drop-in host for an existing containerized app. The keyed explanation gives no reasoning at all.",
     "tags": [
       "Performance",
       "Amazon EC2",
@@ -26320,9 +26320,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "d"
     ],
-    "explanation": "The key to the question is this - meet these requirements MOST cost-effectively. Using Cloudfront and Elastic Cache would minimize the cost of scaling out EC2 servers. For this I would choose C over D.",
+    "explanation": "An Auto Scaling group with a dynamic scaling policy adds instances only when traffic rises, and a preconfigured (golden) AMI in the launch template makes new instances ready quickly, so you pay for extra capacity only during the spike. Option A keeps peak-size capacity around and relies on stopped instances in a way Auto Scaling does not work (warm pools are the real feature, and still cost EBS storage). Option B sizes the group for peak at all times, which is the opposite of cost-effective. Option C assumes CloudFront and ElastiCache can fully cache dynamic content so the origin can be scaled in, but dynamic, per-user content such as carts and checkout still hits the origin, so this does not reliably handle the surge.",
     "tags": [
       "Performance",
       "Amazon EC2",
@@ -26615,7 +26615,7 @@
       },
       {
         "id": "c",
-        "text": "Deploy the web application on Amazon EC2 instances in public subnets behind an internal Application Load Balancer (ALB). Deploy NAT gateways in private subnets. Attach an internet gateway to the VPSet the outbound destination of the ALB’s security group to the company's office network CIDR block."
+        "text": "Deploy the web application on Amazon EC2 instances in public subnets behind an internal Application Load Balancer (ALB). Deploy NAT gateways in private subnets. Attach an internet gateway to the VPC. Set the outbound destination of the ALB’s security group to the company's office network CIDR block."
       },
       {
         "id": "d",
@@ -27599,7 +27599,7 @@
       },
       {
         "id": "c",
-        "text": "Create an Amazon Managed Grafana workspace without a VPCreate an AWS PrivateLink endpoint to establish a connection between Amazon Managed Grafana and Amazon RDS. Set up Amazon RDS as a data source in Amazon Managed Grafana."
+        "text": "Create an Amazon Managed Grafana workspace without a VPC. Create an AWS PrivateLink endpoint to establish a connection between Amazon Managed Grafana and Amazon RDS. Set up Amazon RDS as a data source in Amazon Managed Grafana."
       },
       {
         "id": "d",
@@ -28542,7 +28542,7 @@
       },
       {
         "id": "c",
-        "text": "Provision a gateway endpoint for Amazon S3 in the VPUpdate the route tables of the subnets accordingly."
+        "text": "Provision a gateway endpoint for Amazon S3 in the VPC. Update the route tables of the subnets accordingly."
       },
       {
         "id": "d",
@@ -28584,9 +28584,9 @@
       }
     ],
     "correctChoiceIds": [
-      "a"
+      "b"
     ],
-    "explanation": "Looks like the question is very old, but before the right answer was Cloudfront. Now AWS says that \"All RTMP workloads should begin migrating to a standard CloudFront Web distribution and use one of several HTTP streaming protocols such as HTTP Live Streaming (HLS), Dynamic Adaptive Streaming over HTTP (DASH), Microsoft Smooth Streaming (MSS), or HTTP Dynamic Streaming (HDS).\" https://repost.aws/questions/QUoUZgHZh7SEWlnQUPlBmVNQ/announcement-rtmp-support-discontinuing-on-december-31-2020",
+    "explanation": "AWS Global Accelerator accepts TCP and UDP traffic on any port at the nearest AWS edge location and carries it over the AWS global network to the regional endpoint, which gives reporters around the world faster and more stable TCP connections for RTMP uploads. It works for any TCP protocol, so RTMP needs no change. CloudFront is a content delivery network for HTTP and HTTPS delivery to viewers; it does not proxy RTMP ingest, and its old RTMP distributions served only playback and have been retired. Client VPN adds encryption and overhead without acceleration. EC2 instances with Elastic IPs give static addresses but no network acceleration.",
     "tags": [
       "Performance",
       "Amazon EC2",
@@ -28788,9 +28788,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "b"
     ],
-    "explanation": "objective is to optimize autoscaling but being fix number of ec2: \"design a strategy to ensure that the Auto Scaling group proactively increases capacity to minimize any performance impact on application users.\"",
+    "explanation": "EC2 Auto Scaling scheduled actions change the group's minimum, maximum and desired capacity at a specified time, and they can recur, for example yearly before the holiday. Scheduling the increase ahead of the known peak means instances are already running and warm when traffic arrives, which is exactly what proactive scaling means. A CloudWatch alarm on 90% CPU is reactive and scales only after users are already affected. Raising min and max 'during the peak demand period' is manual and happens too late unless someone remembers to do it in advance. An SNS notification on instance launch only alerts and does not add capacity.",
     "tags": [
       "Performance",
       "Amazon EC2",
@@ -29460,7 +29460,7 @@
       },
       {
         "id": "c",
-        "text": "Deploy the S3 bucket inside the VPCreate a route in the VPC route table to the bucket."
+        "text": "Deploy the S3 bucket inside the VPC. Create a route in the VPC route table to the bucket."
       },
       {
         "id": "d",
@@ -29509,35 +29509,6 @@
       "Cost Optimization",
       "Amazon EC2",
       "Monitoring & Governance"
-    ],
-    "multiple": false
-  },
-  {
-    "id": "saa-0866",
-    "examId": "aws-saa-c03",
-    "prompt": "A global company runs its workloads on AWS. The company's application uses Amazon S3 buckets across AWS Regions for sensitive data storage and analysis. The company stores millions of objects in multiple S3 buckets daily. The company wants to identify all S3 buckets that are not versioning-enabled. Which solution will meet these requirements?",
-    "choices": [
-      {
-        "id": "b",
-        "text": "Use Amazon S3 Storage Lens to identify all S3 buckets that are not versioning-enabled across Regions."
-      },
-      {
-        "id": "c",
-        "text": "Enable IAM Access Analyzer for S3 to identify all S3 buckets that are not versioning-enabled across Regions."
-      },
-      {
-        "id": "d",
-        "text": "Create an S3 Multi-Region Access Point to identify all S3 buckets that are not versioning-enabled across Regions."
-      }
-    ],
-    "correctChoiceIds": [
-      "b"
-    ],
-    "explanation": "Amazon S3 Storage Lens gives organization-wide visibility across all accounts and Regions, and its metrics include data-protection measures such as the count of buckets with versioning enabled, so you can quickly find buckets without versioning. IAM Access Analyzer for S3 reports buckets shared publicly or with external accounts, not versioning status. Multi-Region Access Points route requests across buckets in several Regions; they do not report configuration. CloudTrail records API calls and cannot report a bucket's current settings.",
-    "tags": [
-      "Security",
-      "Amazon S3",
-      "IAM & Organizations"
     ],
     "multiple": false
   },
@@ -30274,7 +30245,7 @@
     "correctChoiceIds": [
       "b"
     ],
-    "explanation": "AnswerB S3 Sorage Lens \"can also identify buckets that aren't following data-protection best practices, such as using S3 Replication or S3 Versioning. \" https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_basics_metrics_recommendations.html",
+    "explanation": "Amazon S3 Storage Lens gives organization-wide visibility across all accounts and Regions, and its metrics include data-protection measures such as the count of buckets with versioning enabled, so you can quickly find buckets without versioning. IAM Access Analyzer for S3 reports buckets shared publicly or with external accounts, not versioning status. Multi-Region Access Points route requests across buckets in several Regions; they do not report configuration. CloudTrail records API calls and cannot report a bucket's current settings.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -30598,7 +30569,7 @@
       },
       {
         "id": "c",
-        "text": "Deploy an AWS Direct Connect connection between the application VPCs and the shared services VPAdd routes from the application VPCs in their subnets to the shared services VPC and the applications VPCs. Add routes from the shared services VPC subnets to the applications VPCs."
+        "text": "Deploy an AWS Direct Connect connection between the application VPCs and the shared services VPC. Add routes from the application VPCs in their subnets to the shared services VPC and the applications VPCs. Add routes from the shared services VPC subnets to the applications VPCs."
       },
       {
         "id": "d",
@@ -31210,7 +31181,7 @@
       },
       {
         "id": "b",
-        "text": "Use a Network Load Balancer (NLB) to manage web traffic. Use an Application Load Balancer to receive customer orders from the NLUse Amazon Redshift with a Multi-AZ deployment to store unprocessed and processed customer orders."
+        "text": "Use a Network Load Balancer (NLB) to manage web traffic. Use an Application Load Balancer to receive customer orders from the NLB. Use Amazon Redshift with a Multi-AZ deployment to store unprocessed and processed customer orders."
       },
       {
         "id": "c",
@@ -31389,9 +31360,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "b"
     ],
-    "explanation": "Even though at first answer B looks correct, answer C is better... these are developers and not anything else. It's a tricky question.",
+    "explanation": "Option B is correct: define IAM roles with fine-grained, least-privilege permissions and have each developer assume the role that matches their job (typically through IAM Identity Center or role assumption), so they receive short-lived temporary credentials. This directly limits what each developer can reach and prevents unauthorized access to sensitive data. Option C relies on long-term IAM access keys, which AWS explicitly discourages because they can leak and never expire on their own, and access keys by themselves do not define any permissions. Option A shares credentials, which destroys accountability and violates basic security practice. Option D is wrong because Amazon Cognito user pools are for end users of applications, not for workforce access to AWS resources.",
     "tags": [
       "Security",
       "IAM & Organizations",
@@ -31548,7 +31519,7 @@
       },
       {
         "id": "b",
-        "text": "Enable AWS WAF on the ALCreate an AWS WAF web ACL with rules to detect and prevent DDoS attacks. Associate the web ACL with the ALB."
+        "text": "Enable AWS WAF on the ALB. Create an AWS WAF web ACL with rules to detect and prevent DDoS attacks. Associate the web ACL with the ALB."
       },
       {
         "id": "c",
@@ -31594,9 +31565,9 @@
       }
     ],
     "correctChoiceIds": [
-      "d"
+      "b"
     ],
-    "explanation": "Use AWS Shield Advanced to provide enhanced DDoS protection and prevent unauthorized access attempts.",
+    "explanation": "Network Load Balancers now support security groups, which let you allow only trusted source IP ranges and block everything else at the load balancer. A security group can only be associated with an NLB at creation time, so the NLB must be recreated with one (B); this is a small architectural change and directly stops unauthorized clients. Option A is wrong because AWS WAF cannot be attached to an NLB, only to ALB, CloudFront, API Gateway, AppSync and similar layer 7 services. Option C adds a second load balancer and complexity without protecting the existing one. Option D, Shield Advanced, mitigates DDoS volumetric attacks but does not filter out individual unauthorized access attempts.",
     "tags": [
       "Security",
       "VPC & Networking",
@@ -32352,7 +32323,7 @@
       },
       {
         "id": "c",
-        "text": "Configure AWS Site-to-Site VPN to connect to the VPConfigure route table entries to direct traffic from on premises to the VPConfigure instance security groups and network ACLs to allow only required traffic from on premises."
+        "text": "Configure AWS Site-to-Site VPN to connect to the VPC. Configure route table entries to direct traffic from on premises to the VPC. Configure instance security groups and network ACLs to allow only required traffic from on premises."
       },
       {
         "id": "d",
@@ -32515,7 +32486,7 @@
       },
       {
         "id": "b",
-        "text": "Deploy the DR infrastructure in a second AWS Region with an ALUpdate the Auto Scaling group to include EC2 instances from the second Region. Use Amazon Route 53 to configure active-active failover. Convert the Aurora MySQL DB cluster to an Aurora global database."
+        "text": "Deploy the DR infrastructure in a second AWS Region with an ALB. Update the Auto Scaling group to include EC2 instances from the second Region. Use Amazon Route 53 to configure active-active failover. Convert the Aurora MySQL DB cluster to an Aurora global database."
       },
       {
         "id": "c",
@@ -33139,9 +33110,9 @@
     "correctChoiceIds": [
       "a",
       "c",
-      "f"
+      "e"
     ],
-    "explanation": "I agree, one of the worst written questions, which I hope not to see on the real test. Terrible question. Terribly written answers.",
+    "explanation": "The ALB security group needs one inbound rule and two outbound rules. Inbound, it must allow HTTPS on port 443 from 0.0.0.0/0 so clients on the internet can reach it (A). Outbound, it must allow HTTPS to the web application instances on port 443 for forwarded traffic (C) and on port 8443 for the HTTPS health checks (E). Because security groups are stateful, return traffic is automatically allowed, so no inbound rules from the instances are needed; this rules out D and F. Option B is broader than necessary since it opens port 443 to the whole internet instead of only to the instances.",
     "tags": [
       "Security",
       "Amazon EC2",
@@ -33212,9 +33183,9 @@
       }
     ],
     "correctChoiceIds": [
-      "d"
+      "a"
     ],
-    "explanation": "A (Athena) / C (Redshift Spectrum) / B (S3 Select): they can’t read client-side–encrypted objects, so they’d fail unless you first re-upload plaintext or switch to SSE—extra work/cost the question doesn’t allow.",
+    "explanation": "Athena reads data in place in S3 and charges only for data scanned, which suits occasional queries, and Parquet plus per-day prefixes (partitions) keeps the scanned amount small. Athena supports the SSE-S3, SSE-KMS and CSE-KMS encryption options; for CSE-KMS you mark the table with has_encrypted_data and Athena decrypts using the KMS key. EMR Serverless with Spark SQL (D) can also read the data but needs job setup and has higher per-run overhead, so it is less cost-effective for ad hoc SQL. S3 Select (B) cannot query client-side encrypted objects and works on one object at a time, and Redshift Spectrum (C) requires a Redshift cluster or workgroup, which is unnecessary cost.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -33372,17 +33343,17 @@
       },
       {
         "id": "c",
-        "text": "Create a gateway endpoint for Amazon S3 that is attached to the VPUpdate the IAM instance profile policy with a Deny action and the following condition key:"
+        "text": "Create a gateway endpoint for Amazon S3 that is attached to the VPC. Update the IAM instance profile policy with a Deny action and the following condition key: aws:ResourceAccount"
       },
       {
         "id": "d",
-        "text": "Create a NAT Gateway in a public subnet. Update route tables to use the NAT Gateway. Assign bucket policies for all buckets with a Deny action and the following condition key:"
+        "text": "Create a NAT Gateway in a public subnet. Update route tables to use the NAT Gateway. Assign bucket policies for all buckets with a Deny action and the following condition key: aws:PrincipalAccount"
       }
     ],
     "correctChoiceIds": [
       "c"
     ],
-    "explanation": "B, C is not secure way because NAT gateway is for internet-facing outbound. A is not correct because company will create dedicated bucket for each customers it means number of buckets will increase dynamically. so you cant list all on profile.",
+    "explanation": "The aws:ResourceAccount condition key holds the AWS account ID that owns the resource being accessed. A Deny statement in the EC2 instance profile policy for S3 actions when aws:ResourceAccount is not the company's account ID blocks access to any bucket outside the account, and it never needs updating as new customer buckets are added. The S3 gateway endpoint keeps the traffic on the AWS network without a NAT gateway, so C has the least operational overhead. Option A works but needs the policy updated with every new customer bucket. Option B controls only network routing; security groups cannot filter by S3 bucket or account. Option D adds a NAT gateway and a policy on every bucket, and aws:PrincipalAccount checks the caller's account, not who owns the bucket.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -33474,7 +33445,7 @@
       },
       {
         "id": "c",
-        "text": "Create a VPN connection between each new account and the DX VPRoute the network traffic to the on-premises servers."
+        "text": "Create a VPN connection between each new account and the DX VPC. Route the network traffic to the on-premises servers."
       },
       {
         "id": "d",
@@ -33835,40 +33806,6 @@
     "multiple": false
   },
   {
-    "id": "saa-0992",
-    "examId": "aws-saa-c03",
-    "prompt": "A company hosts a multi-tier web application that uses an Amazon Aurora MySQL DB cluster for storage. The application tier is hosted on Amazon EC2 instances. The company's IT security guidelines mandate that the database credentials be encrypted and rotated every 14 days. What should a solutions architect do to meet this requirement with the LEAST operational effort?",
-    "choices": [
-      {
-        "id": "a",
-        "text": "Create a new AWS Key Management Service (AWS KMS) encryption key. Use AWS Secrets Manager to create a new secret that uses the KMS key with the appropriate credentials. Associate the secret with the Aurora DB cluster. Configure a custom rotation period of 14 days."
-      },
-      {
-        "id": "b",
-        "text": "Create two parameters in AWS Systems Manager Parameter Store: one for the user name as a string parameter and one that uses the SecureString type for the password. Select AWS Key Management Service (AWS KMS) encryption for the password parameter, and load these parameters in the application tier. Implement an AWS Lambda function that rotates the password every 14 days."
-      },
-      {
-        "id": "c",
-        "text": "Store a file that contains the credentials in an AWS Key Management Service (AWS KMS) encrypted Amazon Elastic File System (Amazon EFS) file system. Mount the EFS file system in all EC2 instances of the application tier. Restrict the access to the file on the file system so that the application can read the file and that only super users can modify the file. Implement an AWS Lambda function that rotates the key in Aurora every 14 days and writes new credentials into the file."
-      },
-      {
-        "id": "d",
-        "text": "Store a file that contains the credentials in an AWS Key Management Service (AWS KMS) encrypted Amazon S3 bucket that the application uses to load the credentials. Download the file to the application regularly to ensure that the correct credentials are used. Implement an AWS Lambda function that rotates the Aurora credentials every 14 days and uploads these credentials to the file in the S3 bucket."
-      }
-    ],
-    "correctChoiceIds": [
-      "a"
-    ],
-    "explanation": "A - AWS KMS + Secrets Manager support custom rotation intervals, such as 14 days, with built-in integration for Aurora DB clusters. B, C, D - Manual implementation of rotation? This is really hard.",
-    "tags": [
-      "Security",
-      "Amazon S3",
-      "Amazon EC2",
-      "Databases"
-    ],
-    "multiple": false
-  },
-  {
     "id": "saa-0993",
     "examId": "aws-saa-c03",
     "prompt": "A streaming media company is rebuilding its infrastructure to accommodate increasing demand for video content that users consume daily. The company needs to process terabyte-sized videos to block some content in the videos. Video processing can take up to 20 minutes. The company needs a solution that will scale with demand and remain cost-effective. Which solution will meet these requirements?",
@@ -33984,7 +33921,7 @@
       },
       {
         "id": "c",
-        "text": "Create an Amazon S3 access point for the Amazon EC2 instance inside the VPConfigure the web application to upload by using the Amazon S3 access point."
+        "text": "Create an Amazon S3 access point for the Amazon EC2 instance inside the VPC. Configure the web application to upload by using the Amazon S3 access point."
       },
       {
         "id": "d",
@@ -34331,9 +34268,9 @@
       }
     ],
     "correctChoiceIds": [
-      "a"
+      "d"
     ],
-    "explanation": "So, for the test the answer is D, but for real-life there's a possibility that the spot instances could all be terminated and although the app is stateless and resilient the application is down and you could be looking for another job. As such, I worked through the other options with AI and the next best answer was A although it cannot scale, but at least it's closer to real world. Though A costs a bit more, it's relative to the loss in revenue from the fallout of having the application periodically down and losing customers. Just an FYI, you would never do answer D in real life, but would opt for an on-demand or reserved instances instead with similar configuration. It's funny that the answers are loaded so you can pick the \"obvious\" one, but to make them such, a comprehensive analysis cannot always be applied, of course.",
+    "explanation": "The requirement is to make the application scale seamlessly at the lowest cost. Option D bakes the app into an AMI and launch template, runs it in an Auto Scaling group that adds and removes instances with demand, and puts an Application Load Balancer in front. Using Spot capacity is the cheapest compute, and because the application is stateless and highly resilient, losing an individual Spot instance only shifts traffic to the others. Option A only adds a second On-Demand instance, which is a fixed capacity that does not scale. Option B has the same problem and uses DNS weighting instead of load balancing, and option C stops the instance to resize it, causing downtime.",
     "tags": [
       "Performance",
       "Amazon EC2",
@@ -37068,7 +37005,7 @@
       },
       {
         "id": "d",
-        "text": "Add an experiment to the project. Set the identifier of the experiment to the AWS account's account ISet the variation to Variation A."
+        "text": "Add an experiment to the project. Set the identifier of the experiment to the AWS account's account ID. Set the variation to Variation A."
       }
     ],
     "correctChoiceIds": [
@@ -39025,9 +38962,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "a"
     ],
-    "explanation": "Option C is the correct solution that meets the requirements. Performing an immutable update to deploy the new application code to new EC2 instances and serving traffic to the new instances after they pass health checks will ensure zero downtime for the application. Option A would work but cloning the production environment to a different platform version will result in a longer deployment time and can impact the cost of the environment.",
+    "explanation": "Elastic Beanstalk recommends a blue/green deployment for platform version changes, especially across platform branches such as a new Node.js major version: you clone the production environment onto the new platform version, deploy and test the new code there, and then use Swap Environment URLs, which switches the CNAME with zero downtime. This also gives an instant rollback by swapping back. An immutable update (C) launches new instances and moves traffic once health checks pass, but there is no separate stage to test the new code before customers hit it, and immutable updates cannot move to a different platform branch. All at once (B) causes downtime, and a rolling deployment (D) reduces capacity and mixes versions during the update.",
     "tags": [
       "Architecture Design",
       "Amazon EC2",
@@ -39359,9 +39296,9 @@
     ],
     "correctChoiceIds": [
       "a",
-      "e"
+      "d"
     ],
-    "explanation": "AD- The X-Ray SDK is used to enable the application code to send trace data. By integrating the SDK, the application will automatically collect traces of the requests and responses, helping you understand where errors occur within the microservices.",
+    "explanation": "On Amazon ECS with Fargate there are no daemonsets, so the X-Ray daemon runs as a sidecar container in each task definition, and the task role must allow xray:PutTraceSegments and xray:PutTelemetryRecords (A). The application is instrumented with the AWS X-Ray SDK, which sends trace segments over UDP to the local daemon rather than calling the X-Ray API directly (D). Option B fails because daemonsets are a Kubernetes concept and do not exist on Fargate. Option C fails because there is no PutXrayTrace API and the SDK is designed to talk to the daemon. Option E names a nonexistent permission (cloudwatch:PullLogs), and the awslogs driver uses the task execution role with logs:CreateLogStream and logs:PutLogEvents.",
     "tags": [
       "Security",
       "Serverless",
@@ -39562,9 +39499,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "b"
     ],
-    "explanation": "The answer is NOT B. The question states \"limit the ABILITY TO DOWNLOAD a file in the S3 bucket to PAID SUBS ONLY\" If you choose B, it means that a paid sub can request the URL and then SHARE IT with non-paying customers. This will mean non-paying customers can DOWNLOAD the file using the URL. The answer should be C - this enforces the user who downloads the file is a paying customer.",
+    "explanation": "The bucket stays private, and when the application has verified that the visitor is a paid subscriber it generates an S3 pre-signed URL for that object with a short expiration. The URL carries the application's own permissions, so only someone the application approved can download the file, and it stops working after it expires. The concern that a subscriber could share the link is handled by keeping the expiry short; it is not solved by any other option. An aws:MultiFactorAuthPresent condition (C) only applies to requests signed with IAM credentials, which website subscribers do not have, so it would simply block everyone. Allowing anonymous access (A) exposes the content to everyone, and server-side encryption (D) protects data at rest but does not control who can download it.",
     "tags": [
       "Security",
       "Amazon S3"
@@ -39660,9 +39597,9 @@
       }
     ],
     "correctChoiceIds": [
-      "d"
+      "b"
     ],
-    "explanation": "The correct answer is (D). Solution (D) is the most secure because it stores the API credentials in AWS Secrets Manager, which is a managed service that provides secure, policy-controlled storage for secrets. The parameter's NoEcho attribute prevents the parameter value from being displayed in the console or request history.",
+    "explanation": "The custom resource's Lambda function already receives the new API credentials, so having it call ssm:PutParameter with Type SecureString stores them encrypted with AWS KMS in Systems Manager Parameter Store, with IAM controlling who can decrypt them, and requires no extra infrastructure. Option D is wrong because PutParameter has no NoEcho setting; NoEcho only masks CloudFormation template parameters in the console and API output. Option C would place the secret value in a CloudFormation resource property, and NoEcho cannot be set on resources, so the value could appear in the template or stack events. Option A is invalid because GenerateSecretString is a property of AWS::SecretsManager::Secret that creates a random string, not a resource that can store credentials returned by an external API. The stored explanation also wrongly says option D uses Secrets Manager.",
     "tags": [
       "Security",
       "Serverless",
@@ -40266,9 +40203,9 @@
       }
     ],
     "correctChoiceIds": [
-      "b"
+      "a"
     ],
-    "explanation": "(CD) eliminated. service-based link is not supported by Lambda. (A) S3 ListBucket permission violates the principle of least privilege and therefore is not the most secure. Bucket policy to list principles of multiple accounts requires additional overhead. The list can change. (B) allows the CloudFormation service role to access the S3 bucket from any account, as long as it has the S3 GetObject permission. The bucket policy grants access to any principal with the GetObject permission, which is the least privilege needed to deploy the Lambda code.",
+    "explanation": "Granting the CloudFormation service role S3 GetObject (and ListBucket if needed) and adding a bucket policy whose principal lists only the specific deployment account IDs limits access to exactly the accounts that need the code. A bucket policy with Principal '*' and GetObject makes every object readable by anyone on the internet unless Block Public Access stops it, which is clearly not the most secure option. Options C and D refer to a 'service-based link' for Lambda, which is not a real mechanism for this, and D also uses a wildcard resource. ListBucket is a minor extra permission compared to opening the bucket publicly.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -42095,7 +42032,7 @@
       },
       {
         "id": "b",
-        "text": "Remove the application from the ALCreate a Classic Load Balancer in its place. Direct traffic to the application using the HTTP protocol."
+        "text": "Remove the application from the ALB. Create a Classic Load Balancer in its place. Direct traffic to the application using the HTTP protocol."
       },
       {
         "id": "c",
@@ -42339,9 +42276,9 @@
       }
     ],
     "correctChoiceIds": [
-      "b"
+      "a"
     ],
-    "explanation": "B is the answear. Presinged URLs can be shared 12 hours max",
+    "explanation": "An S3 presigned URL grants time-limited access to specific objects without giving out any AWS credentials. When signed with IAM user credentials using Signature Version 4, the expiration can be set up to 7 days, which matches the 7-day workshop exactly. Amazon WorkDocs reached end of support in 2025 and moving files there adds a separate service and sharing links that are harder to control. Creating IAM users and sharing their access keys hands out long-term credentials, and sharing a role ARN does not let external users assume it without trust policy changes and their own AWS accounts.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -42697,7 +42634,7 @@
       },
       {
         "id": "b",
-        "text": "Create an authentication action for the listener rules of the ALSet the rule action type to authenticate-cognito. Set the OnUnauthenticatedRequest field to “deny.”"
+        "text": "Create an authentication action for the listener rules of the ALB. Set the rule action type to authenticate-cognito. Set the OnUnauthenticatedRequest field to “deny.”"
       },
       {
         "id": "c",
@@ -42851,9 +42788,9 @@
       }
     ],
     "correctChoiceIds": [
-      "c"
+      "a"
     ],
-    "explanation": "C should be it. Shift traffic in two batches is Canary Validation is done with hooks https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html",
+    "explanation": "Canary10Percent10Minutes shifts 10 percent of traffic to the new version for 10 minutes and then shifts the remaining 90 percent at once, which matches the requirement exactly. In AWS SAM, DeploymentPreference only works when AutoPublishAlias is set, because SAM publishes a new version and CodeDeploy shifts the alias between versions. Linear10PercentEvery10Minutes would take about 100 minutes to reach full traffic, so B and D are wrong. Option C sets the Hooks PreTraffic and PostTraffic to the alias, but those properties take the names of separate test Lambda functions, and without AutoPublishAlias there is nothing to shift.",
     "tags": [
       "Architecture Design",
       "Serverless"
@@ -44131,9 +44068,9 @@
       }
     ],
     "correctChoiceIds": [
-      "a"
+      "c"
     ],
-    "explanation": "The best solution is Option A: Update the CloudFront distribution's settings to index.html as the default root object. This is the simplest and most operationally efficient way to ensure that CloudFront automatically serves the index.html file when a user requests a directory, without needing to expose the S3 bucket publicly or implement complex logic.",
+    "explanation": "CloudFront's default root object setting only maps requests for the distribution root to index.html; it does not apply to subdirectory paths. A CloudFront Function on the viewer request event can rewrite URIs ending in a slash (or with no file extension) to append index.html, and OAC keeps the S3 bucket private. Using the S3 static website endpoint requires a public bucket policy because website endpoints do not support OAC, which breaks the requirement. A custom 404 error response returning /index.html would serve the root page for every missing path instead of each directory's own index page.",
     "tags": [
       "Security",
       "Amazon S3",
@@ -46622,9 +46559,9 @@
       }
     ],
     "correctChoiceIds": [
-      "d"
+      "c"
     ],
-    "explanation": "SAM is not involved in this application setting. Solution should use \"LEAST operational overhead\". How to test Lambda functions in the console: https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html",
+    "explanation": "The AWS SAM CLI runs Lambda functions locally in a Docker container that emulates the Lambda runtime. sam local generate-event s3 put creates a realistic S3 put event JSON, and sam local invoke -e event.json runs the function locally with it, which is exactly local testing before publishing (sam local start-lambda is not strictly needed but does no harm). Option D describes console test events, which only run functions deployed in AWS, not on a local machine. Option B's aws lambda invoke calls the deployed cloud function. Option A uploads a real object, and S3 cannot invoke a function on a developer's machine.",
     "tags": [
       "Architecture Design",
       "Amazon S3",
@@ -48337,9 +48274,9 @@
       }
     ],
     "correctChoiceIds": [
-      "b"
+      "a"
     ],
-    "explanation": "B. \"The developer's solution must not use long term credentials\" implies that the credentials will be rotated, which SecretsManager supports.",
+    "explanation": "With IAM database authentication enabled on RDS for MySQL, the application uses its IAM role to call generate-db-auth-token, getting an authentication token that is valid for 15 minutes, and connects with it over SSL. There is no stored database password at all, and the role's own credentials are temporary. Storing the MySQL username and password in Secrets Manager or Parameter Store protects them, but they are still long-term credentials (rotation shortens their life but does not remove them). Environment variables are the weakest option, holding a plain long-term password.",
     "tags": [
       "Security",
       "IAM & Organizations",
@@ -48565,7 +48502,7 @@
       },
       {
         "id": "c",
-        "text": "Set up an Amazon Elastic File System (Amazon EFS) file system with mount targets in the central VPConfigure the Lambda functions to mount the EFS file system. Update the Lambda function execution roles to give the functions to access the EFS file system."
+        "text": "Set up an Amazon Elastic File System (Amazon EFS) file system with mount targets in the central VPC. Configure the Lambda functions to mount the EFS file system. Update the Lambda function execution roles to give the functions to access the EFS file system."
       },
       {
         "id": "d",
@@ -48739,9 +48676,9 @@
       }
     ],
     "correctChoiceIds": [
-      "b"
+      "d"
     ],
-    "explanation": "I think the question should have been more specific about the size of the code. The solution D is always correct. The solutiuon B is correct if the uncompressed size is less than 512MB. In the question was not specified the size of the code. In my experience is rarely to have a micoreservice code size more 12MB.",
+    "explanation": "Lambda deployment packages in .zip format have a hard limit of 250 MB unzipped (including layers), whether the .zip is uploaded directly (50 MB zipped limit) or referenced from Amazon S3. A 500 MB dependency exceeds that, so the code must be packaged as a container image, which can be up to 10 GB. Lambda pulls container images only from Amazon ECR, so the image is pushed to an ECR repository and the function is created from it. Option C fails because Lambda cannot run an image stored in S3. The 512 MB figure in the provided explanation is the default /tmp size, not the package limit.",
     "tags": [
       "Architecture Design",
       "Amazon S3",
@@ -48773,9 +48710,9 @@
       }
     ],
     "correctChoiceIds": [
-      "a"
+      "c"
     ],
-    "explanation": "By using a private REST API with an HTTP integration and adding the API key to the HTTP headers list, you can securely forward requests to the third-party API without exposing the API key to the client, while also minimizing costs by avoiding the need for a Lambda function for each request.",
+    "explanation": "A regular REST API with an HTTP integration to the third-party API lets API Gateway add the company's API key as a static header in the integration request, so the key stays on the server side and never reaches the browser. It avoids paying for Lambda invocations, which makes it the cheapest secure option. Private REST APIs (options A and B) can only be called from within a VPC through an execute-api interface endpoint, so users on the public internet could not reach them. Option D works but adds Lambda cost and code for something an HTTP integration does natively.",
     "tags": [
       "Security",
       "Serverless"
@@ -49415,11 +49352,11 @@
       },
       {
         "id": "b",
-        "text": "Launch more EC2 instances behind the ALConfigure the ALB to use session affinity (sticky sessions). Create a Route 53 alias record for the ALB by using a geolocation routing policy."
+        "text": "Launch more EC2 instances behind the ALB. Configure the ALB to use session affinity (sticky sessions). Create a Route 53 alias record for the ALB by using a geolocation routing policy."
       },
       {
         "id": "c",
-        "text": "Create an AWS Client VPN endpoint in the VPInstruct users to connect to the VPN to access the application. Create a Route 53 alias record for the VPN endpoint. Configure Route 53 to use a geolocation routing policy."
+        "text": "Create an AWS Client VPN endpoint in the VPC. Instruct users to connect to the VPN to access the application. Create a Route 53 alias record for the VPN endpoint. Configure Route 53 to use a geolocation routing policy."
       },
       {
         "id": "d",
@@ -49866,9 +49803,9 @@
       }
     ],
     "correctChoiceIds": [
-      "d"
+      "b"
     ],
-    "explanation": "From Gemini To securely store API keys as environment variables in a serverless application and automatically rotate encryption keys annually, the best solution is to use AWS Systems Manager Parameter Store, especially the Parameter Store feature. This service allows you to store secrets and other sensitive data in a secure, managed environment.",
+    "explanation": "Lambda encrypts environment variables with AWS KMS, and you can choose a customer managed key. Customer managed keys support automatic rotation that you simply turn on, and the default period is every 365 days, which meets the yearly requirement with no development. Secrets Manager rotation rotates secret values with a Lambda rotation function, not the encryption keys, and Secrets Manager is not the mechanism that encrypts Lambda environment variables. AWS managed keys are already rotated automatically by AWS and cannot be rotated with your own Lambda function, so C is wrong. Parameter Store has no automatic rotation feature, so D is wrong.",
     "tags": [
       "Security",
       "Serverless",
@@ -52685,40 +52622,6 @@
       "VPC & Networking",
       "Databases",
       "Serverless"
-    ],
-    "multiple": false
-  },
-  {
-    "id": "dva-0536",
-    "examId": "aws-dva-c02",
-    "prompt": "A company generates SSL certificates from a third-party provider. The company imports the certificates into AWS Certificate Manager (ACM) to use with public web applications. A developer must implement a solution to notify the company’s security team 90 days before an imported certificate expires. The company already has configured an Amazon Simple Queue Service (Amazon SQS) queue. The company also has configured an Amazon Simple Notification Service (Amazon SNS) topic that has the security team’s email address as a subscriber. Which solution will provide the security team with the required notification about certificates?",
-    "choices": [
-      {
-        "id": "a",
-        "text": "Create an Amazon EventBridge rule that specifies the ACM Certificate Approaching Expiration event type. Set the SNS topic as the EventBridge rule’s target."
-      },
-      {
-        "id": "b",
-        "text": "Create an AWS Lambda function to search for all certificates that are expiring within 90 days. Program the Lambda function to send each identified certificate’s Amazon Resource Name (ARN) in a message to the SQS queue."
-      },
-      {
-        "id": "c",
-        "text": "Create an AWS Step Functions workflow that is invoked by each certificate’s expiration notification from AWS CloudTrail. Create an AWS Lambda function to send each certificate's Amazon Resource Name (ARN) in a message to the SQS queue."
-      },
-      {
-        "id": "d",
-        "text": "Configure AWS Config with the acm-certificate-expiration-check managed rule to run every 24 hours. Create an Amazon EventBridge rule that includes an event pattern that specifies the Config Rules Compliance Change detail type and the configured rule. Set the SNS topic as the EventBridge rule’s target."
-      }
-    ],
-    "correctChoiceIds": [
-      "a"
-    ],
-    "explanation": "This is the same question as the #502, but with a different answer",
-    "tags": [
-      "Security",
-      "Serverless",
-      "Messaging & Integration",
-      "Monitoring & Governance"
     ],
     "multiple": false
   },
