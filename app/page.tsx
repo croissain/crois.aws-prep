@@ -62,10 +62,10 @@ export default function Page() {
     return () => { window.removeEventListener("popstate", syncFromUrl); window.removeEventListener("hashchange", syncFromUrl); };
   },[]);
   const start=()=>{setExamQuestions(preset ? preset.questions : generateMockExam(exam,activeQuestions));setResult(null);navigate("exam")};
-  const finish=useCallback((answers:Record<string,string[]>,elapsedSeconds:number)=>{
+  const finish=useCallback((answers:Record<string,string[]>,elapsedSeconds:number,flagged:string[])=>{
     const current=examQuestions; let correct=0; const tagStats:ExamResult["tagStats"]={};
     current.forEach(q=>{const a=answers[q.id]||[];const right=a.length===q.correctChoiceIds.length&&a.every(x=>q.correctChoiceIds.includes(x));if(right)correct++;q.tags.forEach(tag=>{tagStats[tag]??={correct:0,total:0};tagStats[tag].total++;if(right)tagStats[tag].correct++})});
-    const next:ExamResult={id:crypto.randomUUID(),examId:exam.id,completedAt:new Date().toISOString(),score:Math.round(correct/current.length*100),correct,total:current.length,elapsedSeconds,tagStats,answers};setResult(next);setHistory(saveResult(next));navigate("result");
+    const next:ExamResult={id:crypto.randomUUID(),examId:exam.id,completedAt:new Date().toISOString(),score:Math.round(correct/current.length*100),correct,total:current.length,elapsedSeconds,tagStats,answers,flagged};setResult(next);setHistory(saveResult(next));navigate("result");
   },[examQuestions,navigate,exam.id]);
   let content:React.ReactNode=<Home setView={navigate}/>;
   if(view==="practice")content=<Practice questions={activeQuestions} exam={exam}/>;
