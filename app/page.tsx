@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import examsData from "@/data/exams.json";
 import questionsData from "@/data/questions.json";
 import presetsData from "@/data/presets.json";
@@ -24,7 +24,7 @@ const builtInQuestions = [...(questionsData as Question[]), ...presets.flatMap(p
 const exams = examsData as Exam[];
 
 export default function Page() {
-  const [view,setView]=useState<View>("home"); const [selectedExamId,setSelectedExamId]=useState(exams[0].id); const [reveal,setReveal]=useState(false); const [presetId,setPresetId]=useState<string|null>(null); const [questions,setQuestions]=useState<Question[]>(builtInQuestions); const [examQuestions,setExamQuestions]=useState<Question[]>([]); const [result,setResult]=useState<ExamResult|null>(null); const [history,setHistory]=useState<ExamResult[]>([]);
+  const [view,setView]=useState<View>("home"); const [selectedExamId,setSelectedExamId]=useState(exams[0].id); const [reveal,setReveal]=useState(false); const [presetId,setPresetId]=useState<string|null>(null); const [questions,setQuestions]=useState<Question[]>(builtInQuestions); const [examQuestions,setExamQuestions]=useState<Question[]>([]); const [result,setResult]=useState<ExamResult|null>(null); const [history,setHistory]=useState<ExamResult[]>([]); const [resultFrom,setResultFrom]=useState<"exam"|"history">("exam");
   const [transitionKey, setTransitionKey] = useState(0);
   const navigationTimer = useRef<number | null>(null);
   const transitionTimer = useRef<number | null>(null);
@@ -33,6 +33,10 @@ export default function Page() {
   const activeQuestions = questions.filter(question => question.examId === exam.id);
   const examPresets = presets.filter(preset => preset.examId === exam.id);
   const preset = examPresets.find(item => item.id === presetId);
+  const questionById = useMemo(() => new Map([...builtInQuestions, ...questions].map(question => [question.id, question])), [questions]);
+  // Results saved before questionIds existed only know the questions that were answered.
+  const resultQuestions = result ? (result.questionIds ?? Object.keys(result.answers)).flatMap(id => questionById.get(id) ?? []) : [];
+  const resultExam = exams.find(item => item.id === result?.examId) || exam;
   const navigate = useCallback((next: View) => {
     if (next === view) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (navigationTimer.current !== null) window.clearTimeout(navigationTimer.current);
@@ -66,15 +70,15 @@ export default function Page() {
   const finish=useCallback((answers:Record<string,string[]>,elapsedSeconds:number,flagged:string[])=>{
     const current=examQuestions; let correct=0; const tagStats:ExamResult["tagStats"]={};
     current.forEach(q=>{const a=answers[q.id]||[];const right=a.length===q.correctChoiceIds.length&&a.every(x=>q.correctChoiceIds.includes(x));if(right)correct++;q.tags.forEach(tag=>{tagStats[tag]??={correct:0,total:0};tagStats[tag].total++;if(right)tagStats[tag].correct++})});
-    const next:ExamResult={id:crypto.randomUUID(),examId:exam.id,completedAt:new Date().toISOString(),score:Math.round(correct/current.length*100),correct,total:current.length,elapsedSeconds,tagStats,answers,flagged};setResult(next);setHistory(saveResult(next));navigate("result");
+    const next:ExamResult={id:crypto.randomUUID(),examId:exam.id,completedAt:new Date().toISOString(),score:Math.round(correct/current.length*100),correct,total:current.length,elapsedSeconds,tagStats,answers,flagged,questionIds:current.map(q=>q.id)};setResult(next);setResultFrom("exam");setHistory(saveResult(next));navigate("result");
   },[examQuestions,navigate,exam.id]);
   let content:React.ReactNode=<Home setView={navigate}/>;
   if(view==="practice")content=<Practice questions={activeQuestions} exam={exam}/>;
   if(view==="bookmarks")content=<Practice questions={activeQuestions} exam={exam} savedOnly/>;
   if(view==="setup")content=<ExamSetup exam={exam} presets={examPresets} presetId={preset?.id ?? null} setPresetId={setPresetId} reveal={reveal} setReveal={setReveal} start={start}/>;
   if(view==="exam")content=<ExamRunner exam={exam} questions={examQuestions} reveal={reveal} onFinish={finish}/>;
-  if(view==="result"&&result)content=<Results result={result} questions={examQuestions} exam={exam} setView={navigate}/>;
-  if(view==="history")content=<HistoryView history={history} setHistory={setHistory}/>;
+  if(view==="result"&&result)content=<Results key={result.id} result={result} questions={resultQuestions} exam={resultExam} setView={navigate} back={resultFrom==="history"?{view:"history",label:"Back to history"}:{view:"home",label:"Back home"}}/>;
+  if(view==="history")content=<HistoryView history={history} setHistory={setHistory} exams={exams} onOpen={r=>{setResult(r);setResultFrom("history");navigate("result")}}/>;
   if(view==="import")content=<ImportQuestions activeCount={questions.length} builtInCount={builtInQuestions.length} onActivate={bank=>setQuestions(bank || builtInQuestions)} setView={navigate}/>;
   return <AppShell view={view} setView={navigate} transitionKey={transitionKey} exams={exams} examId={exam.id} onExamChange={id => { setSelectedExamId(id); navigate("practice"); }}>{content}</AppShell>;
 }

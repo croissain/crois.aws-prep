@@ -1,6 +1,7 @@
 "use client";
 import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Copy, Eraser, Highlighter, MousePointer2, NotebookPen, Search, Strikethrough, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { questionText } from "@/lib/questionText";
 import { Exam, Question } from "@/lib/types";
 import { loadBookmarks, saveBookmarks } from "@/lib/bookmarks";
 import { HighlightStore, loadHighlights, saveHighlights, TextHighlight } from "@/lib/highlights";
@@ -73,11 +74,7 @@ function QuestionCard({ q, examCode, number, selected, onSelect, highlights, onH
   const [noteOpen, setNoteOpen] = useState(false);
   const suppressChoiceClick = useRef(false);
   const copyQuestion = async () => {
-    const text = [
-      `AWS ${examCode} Practice Question ${number}`, "", q.prompt, "",
-      ...q.choices.map(choice => `${choice.id.toUpperCase()}. ${choice.text}`)
-    ].join("\n");
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(questionText(q, `AWS ${examCode} Practice Question ${number}`));
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
   };

@@ -47,6 +47,8 @@ export type ExamResult = {
   elapsedSeconds: number;
   tagStats: Record<string, { correct: number; total: number }>;
   answers: Record<string, string[]>;
+  /** The test's questions in order. Missing on results saved before this field existed. */
+  questionIds?: string[];
   /** Question ids marked "Review later" during the exam. Missing on results saved before this field existed. */
   flagged?: string[];
 };
