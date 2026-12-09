@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { ComponentProps, createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { builtInQuestions, exams, findExamBySlug } from "@/lib/catalog";
+import { loadQuestionBank } from "@/lib/questionBank";
 import { Exam, Question } from "@/lib/types";
 
 /** A mock exam that has been drawn and is being taken. Lives in memory only: a reload returns to setup. */
@@ -42,6 +43,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const transitionTimer = useRef<number | null>(null);
   const transitionCounter = useRef(0);
 
+  useEffect(() => { loadQuestionBank().then(bank => { if (bank) setQuestions(bank); }).catch(() => { /* No IndexedDB: built-in questions stay active. */ }); }, []);
   useEffect(() => { const saved = localStorage.getItem(LAST_EXAM_KEY); if (saved && exams.some(exam => exam.id === saved)) setLastExamId(saved); }, []);
   useEffect(() => { if (routeExam) { setLastExamId(routeExam.id); localStorage.setItem(LAST_EXAM_KEY, routeExam.id); } }, [routeExam]);
   useEffect(() => () => {
