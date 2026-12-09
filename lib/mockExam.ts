@@ -1,4 +1,4 @@
-import { Exam, Question } from "./types";
+import { Exam, ExamResult, Question } from "./types";
 import { SeenStore } from "./seenQuestions";
 
 export const MIN_MULTIPLE_ANSWER = 5;
@@ -58,4 +58,14 @@ export function generateMockExam(exam: Exam, pool: Question[], seen: SeenStore =
   for (const q of shuffled) { if (picked.size >= count) break; if (!picked.has(q)) take(q); }
 
   return shuffle([...picked]);
+}
+
+export function gradeExam(exam: Exam, questions: Question[], answers: Record<string, string[]>, elapsedSeconds: number, flagged: string[]): ExamResult {
+  let correct = 0; const tagStats: ExamResult["tagStats"] = {};
+  questions.forEach(q => {
+    const a = answers[q.id] || []; const right = a.length === q.correctChoiceIds.length && a.every(x => q.correctChoiceIds.includes(x));
+    if (right) correct++;
+    q.tags.forEach(tag => { tagStats[tag] ??= { correct: 0, total: 0 }; tagStats[tag].total++; if (right) tagStats[tag].correct++; });
+  });
+  return { id: crypto.randomUUID(), examId: exam.id, completedAt: new Date().toISOString(), score: Math.round(correct / questions.length * 100), correct, total: questions.length, elapsedSeconds, tagStats, answers, flagged, questionIds: questions.map(q => q.id) };
 }

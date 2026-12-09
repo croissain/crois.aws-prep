@@ -4,9 +4,12 @@ import { AlertCircle, Check, Database, Download, FileJson, Trash2, Upload } from
 import { useRef, useState } from "react";
 import { Question } from "@/lib/types";
 import { convertQuestionBankJson, deleteQuestionBank, saveQuestionBank } from "@/lib/questionBank";
-import { View } from "./AppShell";
+import { builtInQuestions, href } from "@/lib/catalog";
+import { useApp } from "./AppState";
 
-export function ImportQuestions({ activeCount, builtInCount, onActivate, setView }: { activeCount: number; builtInCount: number; onActivate: (questions: Question[] | null) => void; setView: (view: View) => void }) {
+export function ImportQuestions() {
+  const { exam, questions, activateBank: onActivate, navigate } = useApp();
+  const activeCount = questions.length; const builtInCount = builtInQuestions.length;
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<Question[] | null>(null);
   const [fileName, setFileName] = useState("");
@@ -35,7 +38,7 @@ export function ImportQuestions({ activeCount, builtInCount, onActivate, setView
   const activate = async () => {
     if (!preview) return;
     setBusy(true);
-    try { await saveQuestionBank(preview); onActivate(preview); setView("practice"); }
+    try { await saveQuestionBank(preview); onActivate(preview); navigate(href.practice(exam)); }
     catch { setError("The browser could not save this question bank."); }
     finally { setBusy(false); }
   };

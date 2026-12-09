@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AppShell } from "@/components/AppShell";
+import { AppStateProvider } from "@/components/AppState";
 
 export const metadata: Metadata = {
   title: "crois.aws-prep | AWS Exam Prep",
@@ -7,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning><body><AppStateProvider><AppShell>{children}</AppShell></AppStateProvider></body></html>;
 }

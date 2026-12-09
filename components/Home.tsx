@@ -1,7 +1,10 @@
+"use client";
 import { ArrowRight, BookOpen, Check, Clock3, History, Layers3 } from "lucide-react";
-import { View } from "./AppShell";
+import { href } from "@/lib/catalog";
+import { AppLink, useApp } from "./AppState";
 
-export function Home({ setView }: { setView: (v: View) => void }) {
+export function Home() {
+  const { exam } = useApp();
   return <>
     <section className="mx-auto max-w-7xl px-5 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
       <div className="grid items-end gap-12 lg:grid-cols-[1.2fr_.8fr]">
@@ -10,8 +13,8 @@ export function Home({ setView }: { setView: (v: View) => void }) {
           <h1 className="max-w-3xl text-balance text-5xl font-medium leading-[1.12] tracking-[-.045em] sm:text-6xl lg:text-7xl">Your path to passing,<br/><span className="text-ai dark:text-[#60a5fa]">one question at a time.</span></h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-black/55 dark:text-white/55">Prepare for AWS Solutions Architect Associate and Developer Associate. Build understanding at your own pace, then train under real exam pressure.</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <button onClick={() => setView("practice")} className="group flex items-center justify-between gap-10 rounded-full bg-ai px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#0757d9]">Start practicing <ArrowRight className="transition group-hover:translate-x-1" size={17}/></button>
-            <button onClick={() => setView("setup")} className="flex items-center justify-between gap-10 rounded-full border border-black/20 px-6 py-3.5 text-sm font-medium transition hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/5">Take a mock exam <Clock3 size={17}/></button>
+            <AppLink href={href.practice(exam)} className="group flex items-center justify-between gap-10 rounded-full bg-ai px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#0757d9]">Start practicing <ArrowRight className="transition group-hover:translate-x-1" size={17}/></AppLink>
+            <AppLink href={href.setup(exam)} className="flex items-center justify-between gap-10 rounded-full border border-black/20 px-6 py-3.5 text-sm font-medium transition hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/5">Take a mock exam <Clock3 size={17}/></AppLink>
           </div>
         </div>
         <div className="relative overflow-hidden rounded-[2rem] bg-[#e8e4da] p-7 dark:bg-[#242721]">
