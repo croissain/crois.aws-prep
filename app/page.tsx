@@ -15,6 +15,7 @@ import { ImportQuestions } from "@/components/ImportQuestions";
 import { Exam, ExamResult, Preset, Question, QuestionReview } from "@/lib/types";
 import { loadHistory, saveResult } from "@/lib/storage";
 import { generateMockExam } from "@/lib/mockExam";
+import { loadSeen, recordSeen } from "@/lib/seenQuestions";
 
 const presets = presetsData as Preset[];
 const reviews = reviewsData as Record<string, QuestionReview>;
@@ -61,7 +62,7 @@ export default function Page() {
     syncFromUrl(); window.addEventListener("popstate", syncFromUrl); window.addEventListener("hashchange", syncFromUrl);
     return () => { window.removeEventListener("popstate", syncFromUrl); window.removeEventListener("hashchange", syncFromUrl); };
   },[]);
-  const start=()=>{setExamQuestions(preset ? preset.questions : generateMockExam(exam,activeQuestions));setResult(null);navigate("exam")};
+  const start=()=>{const next=preset ? preset.questions : generateMockExam(exam,activeQuestions,loadSeen(exam.id));recordSeen(exam.id,next.map(q=>q.id));setExamQuestions(next);setResult(null);navigate("exam")};
   const finish=useCallback((answers:Record<string,string[]>,elapsedSeconds:number,flagged:string[])=>{
     const current=examQuestions; let correct=0; const tagStats:ExamResult["tagStats"]={};
     current.forEach(q=>{const a=answers[q.id]||[];const right=a.length===q.correctChoiceIds.length&&a.every(x=>q.correctChoiceIds.includes(x));if(right)correct++;q.tags.forEach(tag=>{tagStats[tag]??={correct:0,total:0};tagStats[tag].total++;if(right)tagStats[tag].correct++})});

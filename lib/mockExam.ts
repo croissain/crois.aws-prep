@@ -1,4 +1,5 @@
 import { Exam, Question } from "./types";
+import { SeenStore } from "./seenQuestions";
 
 export const MIN_MULTIPLE_ANSWER = 5;
 
@@ -25,10 +26,12 @@ function apportion(total: number, weights: number[]) {
  * Builds a mock exam that follows the exam's domain weighting (by each question's first tag)
  * and contains at least MIN_MULTIPLE_ANSWER multiple-answer questions when the bank has them.
  * Questions whose domain is not listed (e.g. "Architecture Design") fill any domain shortfall.
+ * Questions never used in a past test come first, then those used longest ago, so repeats only
+ * happen once a domain's fresh questions run out.
  */
-export function generateMockExam(exam: Exam, pool: Question[]): Question[] {
+export function generateMockExam(exam: Exam, pool: Question[], seen: SeenStore = {}): Question[] {
   const count = Math.min(exam.questionCount, pool.length);
-  const shuffled = shuffle(pool);
+  const shuffled = shuffle(pool).sort((a, b) => (seen[a.id] ?? 0) - (seen[b.id] ?? 0));
   const picked = new Set<Question>();
   const domains = exam.domains?.length ? exam.domains : [];
   const domainOf = (q: Question) => domains.findIndex(domain => domain.tag === q.tags[0]);
